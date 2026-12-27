@@ -1,0 +1,20 @@
+{
+  "name": "medicare-hms",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Unified MediCare Hospital Management System — Spring Boot 4 + React 19 + CareAssist AI",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:mysql": "node scripts/dev.mjs --mysql",
+    "dev:backend": "cd backend && mvn spring-boot:run -Dspring-boot.run.profiles=local",
+    "dev:backend:mysql": "cd backend && mvn spring-boot:run",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev:admin": "npm --prefix frontend run dev:admin",
+    "build": "npm --prefix frontend run build && cd backend && mvn package -DskipTests",
+    "build:frontend": "npm --prefix frontend run build",
+    "build:admin": "npm --prefix frontend run build:admin",
+    "build:backend": "cd backend && mvn package -DskipTests",
+    "test": "cd backend && mvn test",
+    "lint": "npm --prefix frontend run lint"
+  }
+}

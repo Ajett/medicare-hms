@@ -1,0 +1,6 @@
+/* Global app layout helpers — Tailwind CSS v4 handles utility styling */
+html,
+body,
+#root {
+  min-height: 100%;
+}

@@ -1,0 +1,61 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: medicare-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-medicare_hms}
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-medicare_root}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+    container_name: medicare-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      PORT: 8081
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-medicare_hms}
+      DB_USERNAME: root
+      DB_PASSWORD: ${DB_PASSWORD:-medicare_root}
+      DB_SSL_MODE: ${DB_SSL_MODE:-DISABLED}
+      JWT_SECRET: ${JWT_SECRET:-bWVkaWNhcmUtaG9zcGl0YWwtbWFuYWdlbWVudC1zeXN0ZW0tc2VjcmV0LWtleS0yMDI2}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:80}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-disabled-client-id}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-disabled-client-secret}
+      BREVO_API_KEY: ${BREVO_API_KEY:-}
+      BREVO_FROM_EMAIL: ${BREVO_FROM_EMAIL:-noreply@medicare.health}
+      MEDICARE_SEED_ENABLED: ${MEDICARE_SEED_ENABLED:-true}
+      AI_PROVIDER: ${AI_PROVIDER:-builtin}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-gpt-4o-mini}
+      AI_BASE_URL: ${AI_BASE_URL:-https://api.openai.com/v1}
+    ports:
+      - "8081:8081"
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: medicare-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+
+volumes:
+  mysql_data:
