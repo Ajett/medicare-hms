@@ -28,10 +28,16 @@ function AdminLogin() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  const envPatientUrl = import.meta.env.VITE_PATIENT_PORTAL_URL?.trim().replace(
+    /\/+$/,
+    ""
+  );
+
   const publicSiteUrl =
-    typeof window !== "undefined" && window.location.port === "5174"
+    envPatientUrl ||
+    (typeof window !== "undefined" && window.location.port === "5174"
       ? `${window.location.protocol}//${window.location.hostname}:5173`
-      : "/";
+      : "/");
 
   const performAdminLogin = async (u, p) => {
     setError("");
